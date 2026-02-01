@@ -1,0 +1,43 @@
+[project]
+name = "pytorch-to-onnx-converter"
+version = "1.0.0"
+description = "TensorRT-compatible PyTorch to ONNX converter"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+
+dependencies = [
+    "torch>=2.0.0",
+    "onnx>=1.14.0",
+    "onnx-simplifier>=0.4.0",
+    "onnxruntime>=1.15.0",
+    "numpy>=1.20.0",
+]
+
+[project.optional-dependencies]
+yolo = [
+    "ultralytics>=8.0.0",
+]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+pytorch-to-onnx = "pytorch_to_onnx:main"
+
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["pytorch_to_onnx"]
+
+[tool.black]
+line-length = 100
+target-version = ['py38']
+
+[tool.ruff]
+line-length = 100
+target-version = "py38"
