@@ -1,0 +1,26 @@
+# PyTorch to ONNX Converter
+
+Converts PyTorch models to TensorRT-compatible ONNX format, avoiding common export bugs.
+
+## Installation
+
+```bash
+pip install -e .
+```
+
+## Usage
+
+```bash
+# Basic export
+python pytorch_to_onnx.py -i model.pt -o model.onnx
+
+# With TensorRT validation
+python pytorch_to_onnx.py -i model.pt -o model.onnx --validate-trt --trt-fp16
+
+# See all options
+python pytorch_to_onnx.py --help
+```
+
+Optional:
+- TensorRT (for `--validate-trt`)
+- GPU (for TensorRT validation)
