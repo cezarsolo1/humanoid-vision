@@ -85,7 +85,7 @@ def export_onnx(
     input_shape: tuple,
     input_name: str = "images",
     output_name: str = "predictions",
-    opset_version: int = 18,
+    opset_version: int = 17,
     constant_folding: bool = False,
     dynamic_batch: bool = False,
     verbose: bool = False,
@@ -116,6 +116,7 @@ def export_onnx(
             dynamic_axes=dynamic_axes,
             verbose=verbose,
             keep_initializers_as_inputs=False,
+            dynamo=False,  # Use legacy exporter (TorchDynamo requires onnxscript)
         )
 
 
@@ -210,7 +211,7 @@ def convert(
     input_shape: tuple = (1, 3, 640, 640),
     input_name: str = "images",
     output_name: str = "predictions",
-    opset_version: int = 18,
+    opset_version: int = 17,
     constant_folding: bool = False,
     simplify_model: bool = True,
     dynamic_batch: bool = False,
@@ -302,10 +303,9 @@ examples:
                         help="ONNX input name (default: images)")
     parser.add_argument("--output-name", default="predictions",
                         help="ONNX output name (default: predictions)")
-    parser.add_argument("--opset", type=int, default=18,
-                        help="ONNX opset version (default: 18). "
-                             "Opset 18+ recommended (opset 17 has Resize issues). "
-                             "ONNX Runtime 1.16+ supports opset 19")
+    parser.add_argument("--opset", type=int, default=17,
+                        help="ONNX opset version (default: 17). "
+                             "ONNX Runtime 1.16+ supports upto opset 19")
     
     # Export options
     parser.add_argument("--constant-folding", action="store_true",
