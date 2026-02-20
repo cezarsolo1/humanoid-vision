@@ -1,15 +1,6 @@
 stages:
   - test
 
-variables:
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-
-cache:
-  key: "pip-${CI_JOB_IMAGE}"
-  paths:
-    - .cache/pip
-  policy: pull-push
-
 pytorch_to_onnx_smoke:
   stage: test
   image: python:3.10-slim
