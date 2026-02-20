@@ -13,9 +13,6 @@ cache:
 pytorch_to_onnx_smoke:
   stage: test
   image: python:3.10-slim
-  rules:
-    - changes:
-        - "**/*"
   before_script:
     - python -V
     - pip install --upgrade pip
