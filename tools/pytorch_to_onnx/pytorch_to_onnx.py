@@ -24,8 +24,12 @@ try:
     from onnxsim import simplify
 except ImportError as e:
     print(f"ERROR: Missing dependency: {e}")
-    print("Install with: pip install -r requirements.txt")
+    print("Install with: pip install -e .")
     sys.exit(1)
+
+
+TARGET_IR_VERSION = 8
+TARGET_OPSET_VERSION = 17
 
 
 class YOLOWrapper(nn.Module):
@@ -43,8 +47,15 @@ def load_model(path: Path, verbose: bool = False):
     """Load PyTorch model from checkpoint."""
     if not path.exists():
         raise FileNotFoundError(f"Model not found: {path}")
-    
-    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+
+    try:
+        checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    except ModuleNotFoundError as e:
+        if "ultralytics" in str(e):
+            raise RuntimeError(
+                "This checkpoint requires ultralytics. Install dependencies with 'pip install -e .'"
+            ) from e
+        raise
     
     # Handle different checkpoint formats
     if isinstance(checkpoint, dict):
@@ -85,7 +96,7 @@ def export_onnx(
     input_shape: tuple,
     input_name: str = "images",
     output_name: str = "predictions",
-    opset_version: int = 17,
+    opset_version: int = TARGET_OPSET_VERSION,
     constant_folding: bool = False,
     dynamic_batch: bool = False,
     verbose: bool = False,
@@ -116,14 +127,35 @@ def export_onnx(
             dynamic_axes=dynamic_axes,
             verbose=verbose,
             keep_initializers_as_inputs=False,
-            dynamo=False,  # Use legacy exporter (TorchDynamo requires onnxscript)
+            dynamo=False,  # Use legacy exporter; default Dynamo path requires onnxscript in this setup
         )
 
 
-def validate_onnx(path: Path, verbose: bool = False):
+def validate_onnx(
+    path: Path,
+    expected_ir_version: int | None = None,
+    expected_opset_version: int | None = None,
+    verbose: bool = False,
+):
     """Validate ONNX model."""
     model = onnx.load(str(path))
     onnx.checker.check_model(model)
+
+    opset_import = {
+        imp.domain or "ai.onnx": imp.version for imp in model.opset_import
+    }
+
+    if expected_ir_version is not None and model.ir_version != expected_ir_version:
+        raise RuntimeError(
+            f"Unexpected ONNX IR version: got {model.ir_version}, expected {expected_ir_version}"
+        )
+
+    if expected_opset_version is not None:
+        ai_onnx_opset = opset_import.get("ai.onnx")
+        if ai_onnx_opset != expected_opset_version:
+            raise RuntimeError(
+                f"Unexpected ai.onnx opset version: got {ai_onnx_opset}, expected {expected_opset_version}"
+            )
     
     # Test with ONNX Runtime
     try:
@@ -132,6 +164,7 @@ def validate_onnx(path: Path, verbose: bool = False):
         raise RuntimeError(f"ONNX Runtime validation failed: {e}")
     
     if verbose:
+        print(f"  ONNX metadata: ir={model.ir_version}, opset={opset_import.get('ai.onnx')}")
         print("  ONNX validation passed")
 
 
@@ -193,7 +226,7 @@ def validate_tensorrt(
         print(f"Running: {' '.join(cmd)}")
     
     try:
-        result = subprocess.run(
+        subprocess.run(
             cmd,
             check=True,
             capture_output=not verbose,
@@ -211,7 +244,7 @@ def convert(
     input_shape: tuple = (1, 3, 640, 640),
     input_name: str = "images",
     output_name: str = "predictions",
-    opset_version: int = 17,
+    opset_version: int = TARGET_OPSET_VERSION,
     constant_folding: bool = False,
     simplify_model: bool = True,
     dynamic_batch: bool = False,
@@ -239,7 +272,13 @@ def convert(
         )
         
         # Validate ONNX
-        validate_onnx(output_path, verbose)
+        expected_ir_version = TARGET_IR_VERSION if opset_version == TARGET_OPSET_VERSION else None
+        validate_onnx(
+            output_path,
+            expected_ir_version=expected_ir_version,
+            expected_opset_version=opset_version,
+            verbose=verbose,
+        )
         
         # Simplify if requested
         if simplify_model:
@@ -303,8 +342,8 @@ examples:
                         help="ONNX input name (default: images)")
     parser.add_argument("--output-name", default="predictions",
                         help="ONNX output name (default: predictions)")
-    parser.add_argument("--opset", type=int, default=17,
-                        help="ONNX opset version (default: 17). "
+    parser.add_argument("--opset", type=int, default=TARGET_OPSET_VERSION,
+                        help=f"ONNX opset version (default: {TARGET_OPSET_VERSION}). "
                              "ONNX Runtime 1.16+ supports upto opset 19")
     
     # Export options

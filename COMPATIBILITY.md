@@ -19,8 +19,14 @@ Due to this there are also some limitations:
   - Specifically this means that .onnx files need to be restricted. The following versions are compatible:
     - IR version 8
     - Opset version 17
+  - The current working model (`3rdparty/booster/detection/booster_demo_detection.onnx`) uses exactly this combination.
   - Additionally some features of .onnx files can cause issues:
     - Dynamic input shapes (e.g. batch size) can cause issues with TensorRT.
     - Constant folding and optimization can sometimes cause issues with TensorRT, so it may be necessary to disable these optimizations when exporting models to ONNX format.
 
 These limitations have been taken into account in the conversion tool in [pytorch_to_onnx.py](tools/pytorch_to_onnx/pytorch_to_onnx.py) to ensure that the exported ONNX models are compatible with the Jetson platform.
+
+## Exporter note
+
+The converter intentionally uses the legacy PyTorch ONNX exporter (`dynamo=False`).
+In our tests, using the default Dynamo exporter path required `onnxscript` and produced models with newer metadata (e.g. IR 10 / opset 18), which does not match the currently verified Jetson-compatible target (IR 8 / opset 17).

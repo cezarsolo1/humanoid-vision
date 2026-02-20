@@ -8,21 +8,21 @@ license = {text = "MIT"}
 
 dependencies = [
     "torch>=2.0.0",
-    # ONNX 1.15.x uses IR version 9
-    # See: https://onnxruntime.ai/docs/reference/compatibility.html
+    # NOTE: the exported model compatibility is enforced by the converter
+    # (Jetson target: IR version 8 + opset 17), independent of this package pin.
     "onnx>=1.15.0,<1.16.0",
     "onnx-simplifier>=0.4.0",
-    "onnxruntime>=1.15.0",
-    "numpy>=1.20.0",
+    "onnxruntime>=1.15.0,<1.24.0",
     "ultralytics>=8.0.0",
 ]
 
 [project.scripts]
 pytorch-to-onnx = "pytorch_to_onnx:main"
+onnx-metadata = "print_onnx_metadata:main"
 
 [build-system]
 requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-py-modules = ["pytorch_to_onnx"]
+py-modules = ["pytorch_to_onnx", "print_onnx_metadata"]
