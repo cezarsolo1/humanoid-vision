@@ -5,6 +5,9 @@ Converts PyTorch models to TensorRT-compatible ONNX format, avoiding common expo
 ## Installation
 
 ```bash
+# (Optional) Install torch separately (CPU-only example) to prevent CUDA downloads
+pip install --index-url https://download.pytorch.org/whl/cpu torch
+
 pip install -e .
 ```
 
