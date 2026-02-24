@@ -1,5 +1,16 @@
 # Vision
 
+## Overview
+This is the perception stack for the humanoid robotics team.
+
+## Models
+- Objects detection (Yolov)(Ball/ Gate/ Oponents)
+- Line detection [TBD]
+- Whistle detection [TBD]
+- Generating synthetic documentation 
+- ONNX model conversion
+
+
 ## Raw data
 
 The data is too large to store in git, so use the links below to download it.
