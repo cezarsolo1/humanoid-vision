@@ -1,0 +1,25 @@
+# Model-specific configuration for booster_demo_detection.onnx
+#
+# Values here cannot be inferred from the ONNX file at runtime.
+# Maintain this file by hand; CI validates it via test/test_model_configs.py.
+#
+# Class order must match the training label map (class 0 = first entry).
+
+classes:
+  - Ball
+  - Goalpost
+  - Person
+  - LCross
+  - TCross
+  - XCross
+  - PenaltyPoint
+  - Opponent
+  - BRMarker
+
+detection_defaults:
+  confidence_threshold: 0.25
+  iou_threshold: 0.45
+
+preprocessing:
+  normalization_divisor: 255.0
+  pad_color: [114, 114, 114]
